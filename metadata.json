@@ -1,0 +1,6 @@
+{
+  "name": "فورسيز — نظام الحضور والانصراف | أب تاون كايرو",
+  "description": "نظام إدارة الحضور والانصراف ببصمة الوجه والتحقق الجغرافي لشركة فورسيز في كومباوند أب تاون كايرو بالمقطم — تصميم وإدارة محمد شعبان عبد العزيز",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

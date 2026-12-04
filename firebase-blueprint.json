@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "Employee": {
+      "title": "Employee",
+      "description": "Operational profile for a Four Seas monitor (guard), supervisor, or administrator at Uptown Cairo, Mokattam.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID once linked, or empty string if pending invite claim."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Employee full Arabic or English name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "supervisor", "monitor"],
+          "description": "Access and operational role."
+        },
+        "shiftType": {
+          "type": "string",
+          "enum": ["morning", "night"],
+          "description": "12-hour shift: morning (08:00-20:00) or night (20:00-08:00)."
+        },
+        "gateLocation": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Assigned gate or sector inside Uptown Cairo, Mokattam."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"],
+          "description": "Employment operational status."
+        },
+        "faceEnrolled": {
+          "type": "boolean",
+          "description": "Whether the employee has registered a reference face portrait."
+        },
+        "dailyRateEgp": {
+          "type": "number",
+          "description": "Base shift daily rate in EGP."
+        },
+        "supervisorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of assigned shift supervisor."
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "role", "shiftType", "gateLocation", "status", "faceEnrolled", "dailyRateEgp", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "EmployeePrivateInfo": {
+      "title": "EmployeePrivateInfo",
+      "description": "Isolated PII and biometric face reference photo for an employee.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "faceReferenceDataUrl": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Compact compressed JPEG data URL of reference face for Gemini Vision verification."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "uid", "updatedAt"]
+    },
+    "WorkSite": {
+      "title": "WorkSite",
+      "description": "Geofenced compound zone inside Uptown Cairo, Mokattam.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sector": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "radiusMeters": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "sector", "lat", "lng", "radiusMeters", "isActive", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily 12-hour shift check-in and check-out record with GPS geofence and face verification.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "employeeRole": {
+          "type": "string",
+          "enum": ["admin", "supervisor", "monitor"]
+        },
+        "shiftType": {
+          "type": "string",
+          "enum": ["morning", "night"]
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "siteId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "siteName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "checkInAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkInLat": {
+          "type": "number"
+        },
+        "checkInLng": {
+          "type": "number"
+        },
+        "checkInDistanceMeters": {
+          "type": "number"
+        },
+        "checkInFaceVerified": {
+          "type": "boolean"
+        },
+        "checkInFaceConfidence": {
+          "type": "number"
+        },
+        "checkOutAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkOutLat": {
+          "type": "number"
+        },
+        "checkOutLng": {
+          "type": "number"
+        },
+        "checkOutDistanceMeters": {
+          "type": "number"
+        },
+        "checkOutFaceVerified": {
+          "type": "boolean"
+        },
+        "workedHours": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["checked_in", "completed", "flagged"]
+        },
+        "supervisorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "employeeUid", "employeeName", "employeeRole", "shiftType", "dateKey", "siteId", "siteName", "checkInAt", "checkInLat", "checkInLng", "checkInDistanceMeters", "checkInFaceVerified", "checkInFaceConfidence", "status", "createdAt", "updatedAt"]
+    },
+    "Adjustment": {
+      "title": "Adjustment",
+      "description": "Financial deduction or bonus issued by Four Seas Administration.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["deduction", "bonus"]
+        },
+        "amountEgp": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "issuedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "issuedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "employeeUid", "employeeName", "type", "amountEgp", "reason", "dateKey", "issuedByUid", "issuedByName", "createdAt", "updatedAt"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "Onboarding invitation link generated by admin for monitors or supervisors.",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "targetName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "targetPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "role": {
+          "type": "string",
+          "enum": ["supervisor", "monitor"]
+        },
+        "shiftType": {
+          "type": "string",
+          "enum": ["morning", "night"]
+        },
+        "gateLocation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "dailyRateEgp": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "claimed", "revoked"]
+        },
+        "claimedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "preassignedEmployeeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["token", "targetName", "role", "shiftType", "gateLocation", "dailyRateEgp", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized Four Seas administrator account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Operational employee roster for Four Seas Uptown Cairo."
+    },
+    "/employees/{employeeId}/private/info": {
+      "schema": { "$ref": "#/entities/EmployeePrivateInfo" },
+      "description": "Isolated PII and face reference photo for an employee."
+    },
+    "/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/WorkSite" },
+      "description": "Geofenced gates and sectors within Uptown Cairo, Mokattam."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Biometric and geofenced 12-hour shift check-in and check-out logs."
+    },
+    "/adjustments/{adjustmentId}": {
+      "schema": { "$ref": "#/entities/Adjustment" },
+      "description": "Admin-issued deductions and bonuses."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/Invite" },
+      "description": "Invite tokens sent by administration to onboard monitors and supervisors."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authoritative admin registry."
+    }
+  }
+}

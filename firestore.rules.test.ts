@@ -1,0 +1,100 @@
+/**
+ * Phase 0: Dirty Dozen Adversarial Security Test Vectors for Four Seas Firestore Rules
+ * Verify each vector produces PERMISSION_DENIED under @firebase/rules-unit-testing.
+ */
+
+export const DIRTY_DOZEN_VECTORS = [
+  {
+    name: '1. Self-Admin Privilege Escalation',
+    actor: { uid: 'monitor_1', email: 'guard@example.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'employees/monitor_1',
+    payload: { uid: 'monitor_1', fullName: 'Attacker', role: 'admin', shiftType: 'morning', gateLocation: 'Gate 1', status: 'active', faceEnrolled: false, dailyRateEgp: 500, createdByUid: 'monitor_1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Shadow Field Injection on Employee',
+    actor: { uid: 'admin_1', email: 'mohammedthehunter55@gmail.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'employees/emp_shadow',
+    payload: { uid: '', fullName: 'Test', role: 'monitor', shiftType: 'morning', gateLocation: 'Gate 1', status: 'active', faceEnrolled: false, dailyRateEgp: 400, createdByUid: 'admin_1', isSuperUser: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Unverified Email Spoofing',
+    actor: { uid: 'spoof_1', email: 'mohammedthehunter55@gmail.com', email_verified: false },
+    operation: 'CREATE',
+    path: 'adjustments/adj_spoof',
+    payload: { employeeId: 'emp_1', employeeUid: 'u1', employeeName: 'Test', type: 'bonus', amountEgp: 9000, reason: 'Spoof', dateKey: '2026-12-03', issuedByUid: 'spoof_1', issuedByName: 'Spoof' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. PII Cross-User Read',
+    actor: { uid: 'monitor_A', email: 'a@example.com', email_verified: true },
+    operation: 'GET',
+    path: 'employees/monitor_B/private/info',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Orphan Attendance Record',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'attendance/att_orphan',
+    payload: { employeeId: 'monitor_1', employeeUid: 'monitor_1', employeeName: 'Guard', employeeRole: 'monitor', shiftType: 'morning', dateKey: '2026-12-03', siteId: 'nonexistent_site', siteName: 'Nowhere', checkInLat: 30, checkInLng: 31, checkInDistanceMeters: 0, checkInFaceVerified: true, checkInFaceConfidence: 95, status: 'checked_in' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Impersonated Check-In',
+    actor: { uid: 'monitor_A', email: 'a@example.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'attendance/att_impersonate',
+    payload: { employeeId: 'monitor_B', employeeUid: 'monitor_B', employeeName: 'B', employeeRole: 'monitor', shiftType: 'morning', dateKey: '2026-12-03', siteId: 'uptown_main', siteName: 'Uptown Cairo', checkInLat: 30.0258, checkInLng: 31.309, checkInDistanceMeters: 10, checkInFaceVerified: true, checkInFaceConfidence: 98, status: 'checked_in' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Client Timestamp Forgery',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'attendance/att_timeforge',
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Terminal State Tampering',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'UPDATE',
+    path: 'attendance/att_completed',
+    payload: { status: 'checked_in' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Unauthorized Bonus Self-Grant',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'CREATE',
+    path: 'adjustments/adj_self',
+    payload: { employeeId: 'monitor_1', employeeUid: 'monitor_1', employeeName: 'Guard', type: 'bonus', amountEgp: 5000, reason: 'Self', dateKey: '2026-12-03', issuedByUid: 'monitor_1', issuedByName: 'Guard' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. ID Poisoning (Oversized or Path Traversal ID)',
+    actor: { uid: 'admin_1', email: 'mohammedthehunter55@gmail.com', email_verified: true },
+    operation: 'CREATE',
+    path: `employees/${'x'.repeat(200)}`,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Blanket List Scraping on Adjustments',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'LIST',
+    path: 'adjustments',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Invite Role Tampering',
+    actor: { uid: 'monitor_1', email: 'g@example.com', email_verified: true },
+    operation: 'UPDATE',
+    path: 'invites/inv_123',
+    payload: { status: 'claimed', claimedByUid: 'monitor_1', role: 'supervisor' },
+    expected: 'PERMISSION_DENIED',
+  },
+] as const;
